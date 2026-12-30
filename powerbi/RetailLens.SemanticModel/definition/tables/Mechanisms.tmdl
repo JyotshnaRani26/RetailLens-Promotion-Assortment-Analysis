@@ -1,0 +1,89 @@
+table 'Mechanisms'
+
+	measure 'N events' =
+			IF(HASONEVALUE(Mechanisms[Channel]),SELECTEDVALUE(Mechanisms[estimated]))
+		formatString: #,0
+
+	measure 'Store count' =
+			IF(HASONEVALUE(Mechanisms[Channel]),SELECTEDVALUE(Mechanisms[stores]))
+		formatString: #,0
+
+	measure 'Gap rate' =
+			IF(HASONEVALUE(Mechanisms[Channel]),SELECTEDVALUE(Mechanisms[uplift]))
+		formatString: 0.0%
+
+	measure 'Store low' =
+			IF(HASONEVALUE(Mechanisms[Channel]),SELECTEDVALUE(Mechanisms[store_lo]))
+		formatString: 0.0%
+
+	measure 'Store high' =
+			IF(HASONEVALUE(Mechanisms[Channel]),SELECTEDVALUE(Mechanisms[store_hi]))
+		formatString: 0.0%
+
+	measure 'Top SKU' =
+			IF(HASONEVALUE(Mechanisms[Channel]),SELECTEDVALUE(Mechanisms[leading_sku_share]))
+		formatString: 0.0%
+
+	measure 'Gap plot' =
+			VAR midPt = [Gap rate]
+			VAR lowerPt = [Store low]
+			VAR upperPt = [Store high]
+			VAR axisMax = 1
+			VAR leftX = 110 + ROUND(100*DIVIDE(lowerPt,axisMax),0)
+			VAR rightX = 110 + ROUND(100*DIVIDE(upperPt,axisMax),0)
+			VAR dotX = 110 + ROUND(100*DIVIDE(midPt,axisMax),0)
+			RETURN IF(NOT ISBLANK(midPt) && ABS(midPt)<=axisMax && (ISBLANK(lowerPt) || MAX(ABS(lowerPt),ABS(upperPt))<=axisMax),
+			"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='24' viewBox='0 0 220 24'><path d='M10 12 H210' stroke='%23233955'/><path d='M110 0 V24' stroke='%2394A3B8'/>" &
+			IF(NOT ISBLANK(lowerPt) && NOT ISBLANK(upperPt),"<path d='M" & leftX & " 12 H" & rightX & "' stroke='%237B9CF5' stroke-width='4'/>","") &
+			"<circle cx='" & dotX & "' cy='12' r='5' fill='%2354D6C7'/></svg>")
+		dataCategory: ImageUrl
+
+	column 'Category'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Channel'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Channel
+
+	column 'estimated'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: estimated
+
+	column 'stores'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: stores
+
+	column 'uplift'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: uplift
+
+	column 'store_lo'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: store_lo
+
+	column 'store_hi'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: store_hi
+
+	column 'leading_sku_share'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: leading_sku_share
+
+	partition 'Mechanisms' = m
+		mode: import
+		source =
+				let
+				    Csv = Csv.Document(File.Contents(DataRoot & "\Mechanisms.csv"),[Delimiter=",",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Csv,[PromoteAllScalars=true]),
+				    Filled = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+				    Types = Table.TransformColumnTypes(Filled,{{"Category", type text},{"Channel", type text},{"estimated", Int64.Type},{"stores", Int64.Type},{"uplift", type number},{"store_lo", type number},{"store_hi", type number},{"leading_sku_share", type number}},"en-US")
+				in Types

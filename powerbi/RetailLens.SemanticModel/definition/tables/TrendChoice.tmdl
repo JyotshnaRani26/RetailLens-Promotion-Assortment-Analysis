@@ -1,0 +1,10 @@
+table 'TrendChoice'
+
+	column 'Metric'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Metric
+
+	partition 'TrendChoice' = m
+		mode: import
+		source = #table(type table [Metric=text], {{"Receipts"},{"Baskets"},{"Households"}})

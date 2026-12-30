@@ -1,0 +1,281 @@
+table 'Trade'
+
+	measure 'Panel receipts' =
+			SUM(Trade[receipts])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'Active households' =
+			VAR s = IF(NOT ISFILTERED(Trade[Segment]), "Entire panel", IF(HASONEFILTER(Trade[Segment]),SELECTEDVALUE(Trade[Segment])))
+			VAR w = IF(NOT ISFILTERED(Trade[Week]), 0, IF(HASONEFILTER(Trade[Week]),SELECTEDVALUE(Trade[Week])))
+			RETURN IF(NOT ISBLANK(s) && NOT ISBLANK(w), LOOKUPVALUE('Totals'[buyers], 'Totals'[Segment], s, 'Totals'[Week], w))
+		formatString: #,0
+
+	measure 'Shopping baskets' =
+			VAR s = IF(NOT ISFILTERED(Trade[Segment]), "Entire panel", IF(HASONEFILTER(Trade[Segment]),SELECTEDVALUE(Trade[Segment])))
+			VAR w = IF(NOT ISFILTERED(Trade[Week]), 0, IF(HASONEFILTER(Trade[Week]),SELECTEDVALUE(Trade[Week])))
+			RETURN IF(NOT ISBLANK(s) && NOT ISBLANK(w), LOOKUPVALUE('Totals'[baskets], 'Totals'[Segment], s, 'Totals'[Week], w))
+		formatString: #,0
+
+	measure 'Per basket' =
+			DIVIDE([Panel receipts],[Shopping baskets])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'Merch share' =
+			DIVIDE(SUM(Trade[supported]),SUM(Trade[covered_receipts]))
+		formatString: 0.0%
+
+	measure 'Discount share' =
+			DIVIDE(SUM(Trade[discount_receipts]),[Panel receipts])
+		formatString: 0.0%
+
+	measure 'Mix' =
+			DIVIDE([Panel receipts],CALCULATE([Panel receipts],ALLSELECTED(Trade[Segment])))
+		formatString: 0.0%
+
+	measure 'Panel scope' =
+			SELECTEDVALUE(Trade[Segment],"Panel selection") & "   /   " & IF(ISFILTERED(Trade[Week]),"Selected weeks","All weeks")
+
+	measure 'KPI Panel receipts' =
+			VAR amount = [Panel receipts]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & "$" & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0.00","en-US")))
+
+	measure 'KPI Shopping baskets' =
+			VAR amount = [Shopping baskets]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Active households' =
+			VAR amount = [Active households]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Per basket' =
+			VAR amount = [Per basket]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & "$" & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0.00","en-US")))
+
+	measure 'KPI Support runs' =
+			VAR amount = [Support runs]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Complete events' =
+			VAR amount = [Complete events]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Immediate gap' =
+			VAR amount = [Immediate gap]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & "$" & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0.00","en-US")))
+
+	measure 'KPI Four weeks after' =
+			VAR amount = [Four weeks after]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & "$" & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0.00","en-US")))
+
+	measure 'KPI Window gap' =
+			VAR amount = [Window gap]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & "$" & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0.00","en-US")))
+
+	measure 'KPI Possible shifts' =
+			VAR amount = [Possible shifts]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Assignments' =
+			VAR amount = [Assignments]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Redeemed pairs' =
+			VAR amount = [Redeemed pairs]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Coupon uses' =
+			VAR amount = [Coupon uses]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Overlaps' =
+			VAR amount = [Overlaps]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Active SKUs' =
+			VAR amount = [Active SKUs]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Protected' =
+			VAR amount = [Protected]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Kept' =
+			VAR amount = [Kept]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI To review' =
+			VAR amount = [To review]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Candidates' =
+			VAR amount = [Candidates]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Sparse SKUs' =
+			VAR amount = [Sparse SKUs]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Flagged SKUs' =
+			VAR amount = [Flagged SKUs]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'KPI Exposed receipts' =
+			VAR amount = [Exposed receipts]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & "$" & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0.00","en-US")))
+
+	measure 'KPI Unique exposed HH' =
+			VAR amount = [Unique exposed HH]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	measure 'Weekly value' =
+			SWITCH(SELECTEDVALUE(TrendChoice[Metric],"Receipts"),"Households",[Active households],"Baskets",[Shopping baskets],[Panel receipts])
+		formatString: #,0
+
+	measure 'Weekly title' =
+			"Weekly " & LOWER(SELECTEDVALUE(TrendChoice[Metric],"Receipts")) & IF(SELECTEDVALUE(TrendChoice[Metric],"Receipts")="Receipts"," • USD","")
+
+	measure 'Placement mix' =
+			VAR coveredAmount=SUM(Trade[covered_receipts]) VAR supportedAmount=SUM(Trade[supported]) RETURN IF(HASONEVALUE(Placement[Coverage]),DIVIDE(IF(SELECTEDVALUE(Placement[Coverage])="With placement",supportedAmount,coveredAmount-supportedAmount),coveredAmount))
+		formatString: 0.0%
+
+	measure 'Leading share' =
+			VAR leaders=TOPN(7,ALLSELECTED(Trade[Segment]),[Panel receipts],DESC,Trade[Segment],ASC) RETURN IF(SELECTEDVALUE(Trade[Segment]) IN leaders,[Mix])
+		formatString: 0.0%
+
+	measure 'Coded amount' =
+			CALCULATE([Panel receipts],KEEPFILTERS(FILTER(VALUES(Trade[Segment]),CONTAINSSTRING(Trade[Segment],"COUPON"))))
+		formatString: "$"#,0.00
+
+	measure 'Panel detail' =
+			IF(ISBLANK([Panel receipts]),"No observations",FORMAT([Panel receipts],"$#,##0.00","en-US") & "    •    " & IF(ISBLANK([Shopping baskets]),"Choose one category and week or clear both",FORMAT([Shopping baskets],"#,##0","en-US") & " baskets    •    " & FORMAT([Active households],"#,##0","en-US") & " households"))
+
+	measure 'Placement detail' =
+			IF(ISBLANK([Merch share]),"Coverage unavailable",FORMAT(SUM(Trade[supported]),"$#,##0.00","en-US") & " of " & FORMAT(SUM(Trade[covered_receipts]),"$#,##0.00","en-US"))
+
+	measure 'Coupon label' =
+			IF(NOT ISBLANK([Panel receipts]),FORMAT(COALESCE([Coded amount],0),"$#,##0.00","en-US") & " in coupon-coded segments")
+
+	measure 'For each active buyer' =
+			DIVIDE([Panel receipts],[Active households])
+		formatString: "$"0.00
+
+	measure 'Segment label' =
+			IF(CONTAINSSTRING(SELECTEDVALUE(Trade[Segment],""),"COUPON"),"Coupon coded","Other")
+
+	measure 'Revenue USD' =
+			IF(NOT ISBLANK([Panel receipts]),FORMAT([Panel receipts],"$#,##0.00","en-US"))
+
+	measure 'Detail revenue' =
+			IF([Leading share]>0,[Revenue USD])
+
+	measure 'Buyer receipt label' =
+			IF(NOT ISBLANK([For each active buyer]),FORMAT([For each active buyer],"$#,##0.00","en-US"))
+
+	column 'Segment'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segment
+
+	column 'Week'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Week
+
+	column 'receipts'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: receipts
+
+	column 'supported'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: supported
+
+	column 'covered_receipts'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: covered_receipts
+
+	column 'discount_receipts'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: discount_receipts
+
+	partition 'Trade' = m
+		mode: import
+		source =
+				let
+				    Csv = Csv.Document(File.Contents(DataRoot & "\Trade.csv"),[Delimiter=",",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Csv,[PromoteAllScalars=true]),
+				    Filled = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+				    Types = Table.TransformColumnTypes(Filled,{{"Segment", type text},{"Week", Int64.Type},{"receipts", type number},{"supported", type number},{"covered_receipts", type number},{"discount_receipts", type number}},"en-US")
+				in Types

@@ -1,0 +1,10 @@
+table 'Bridge'
+
+	column 'Period'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Period
+
+	partition 'Bridge' = m
+		mode: import
+		source = #table(type table [Period=text], {{"1   Event"},{"2   Next 4 weeks"}})

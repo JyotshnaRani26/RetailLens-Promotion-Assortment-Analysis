@@ -1,0 +1,44 @@
+table 'Robustness'
+
+	measure 'Sample' =
+			IF(COUNTROWS(Robustness)=1,SELECTEDVALUE(Robustness[events]))
+		formatString: #,0
+
+	measure 'Gap ratio' =
+			IF(COUNTROWS(Robustness)=1,SELECTEDVALUE(Robustness[ratio_gap]))
+		formatString: 0.0%
+
+	column 'Category'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Screen'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Screen
+
+	column 'Method'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Method
+
+	column 'events'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: events
+
+	column 'ratio_gap'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ratio_gap
+
+	partition 'Robustness' = m
+		mode: import
+		source =
+				let
+				    Csv = Csv.Document(File.Contents(DataRoot & "\Robustness.csv"),[Delimiter=",",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Csv,[PromoteAllScalars=true]),
+				    Filled = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+				    Types = Table.TransformColumnTypes(Filled,{{"Category", type text},{"Screen", type text},{"Method", type text},{"events", Int64.Type},{"ratio_gap", type number}},"en-US")
+				in Types

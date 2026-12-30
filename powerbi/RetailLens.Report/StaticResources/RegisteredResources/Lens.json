@@ -1,0 +1,38 @@
+{
+  "name": "RetailLens",
+  "dataColors": [
+    "#54D6C7",
+    "#7B9CF5",
+    "#E9B65D",
+    "#E57373",
+    "#94A3B8"
+  ],
+  "background": "#142238",
+  "foreground": "#F1F5F9",
+  "tableAccent": "#54D6C7",
+  "good": "#54D6C7",
+  "neutral": "#E9B65D",
+  "bad": "#E57373",
+  "foregroundNeutralSecondary": "#F1F5F9",
+  "foregroundNeutralTertiary": "#94A3B8",
+  "backgroundLight": "#233955",
+  "backgroundNeutral": "#233955",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#F1F5F9"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "color": "#F1F5F9"
+    },
+    "callout": {
+      "fontFace": "Segoe UI",
+      "color": "#F1F5F9"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "color": "#F1F5F9"
+    }
+  }
+}

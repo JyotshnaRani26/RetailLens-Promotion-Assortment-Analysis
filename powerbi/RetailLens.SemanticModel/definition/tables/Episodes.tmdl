@@ -1,0 +1,98 @@
+table 'Episodes'
+
+	measure 'Complete events' =
+			COUNTROWS(Episodes)
+		formatString: #,0
+
+	measure 'Possible shifts' =
+			COALESCE(CALCULATE([Complete events],KEEPFILTERS(Episodes[Signal]="possible displacement")),0)
+		formatString: #,0
+
+	measure 'Observed receipts' =
+			SUM(Episodes[actual])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'Historical baseline' =
+			SUM(Episodes[baseline])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'Four weeks after' =
+			SUM(Episodes[post_gap])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'Window gap' =
+			SUM(Episodes[net])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'Immediate gap' =
+			[Observed receipts]-[Historical baseline]
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'Period gap' =
+			IF(HASONEVALUE(Bridge[Period]),SWITCH(SELECTEDVALUE(Bridge[Period]),"1   Event",[Immediate gap],"2   Next 4 weeks",[Four weeks after]),[Window gap])
+		formatString: "$"0.00
+
+	measure 'Profile title' =
+			"Promotion Autopsy   /   " & IF(HASONEVALUE(Episodes[Event]),"Event " & SELECTEDVALUE(Episodes[Event]),FORMAT([Complete events],"0","en-US") & " events") & "   •   Week 0 = support"
+
+	measure 'Event gap' =
+			IF(HASONEVALUE(Episodes[Event]),[Immediate gap])
+		formatString: "$"0.00
+
+	measure 'Autopsy flag' =
+			SELECTEDVALUE(Episodes[Signal],"Select one event")
+
+	column 'Category'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Mechanism'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Mechanism
+
+	column 'Signal'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Signal
+
+	column 'Event'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Event
+
+	column 'Week'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Week
+
+	column 'actual'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: actual
+
+	column 'baseline'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: baseline
+
+	column 'post_gap'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: post_gap
+
+	column 'net'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: net
+
+	partition 'Episodes' = m
+		mode: import
+		source =
+				let
+				    Csv = Csv.Document(File.Contents(DataRoot & "\Episodes.csv"),[Delimiter=",",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Csv,[PromoteAllScalars=true]),
+				    Filled = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+				    Types = Table.TransformColumnTypes(Filled,{{"Category", type text},{"Mechanism", type text},{"Signal", type text},{"Event", Int64.Type},{"Week", Int64.Type},{"actual", type number},{"baseline", type number},{"post_gap", type number},{"net", type number}},"en-US")
+				in Types

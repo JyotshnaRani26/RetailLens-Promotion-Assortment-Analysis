@@ -1,0 +1,70 @@
+table 'Settings'
+
+	measure 'Scenario key' =
+			LOOKUPVALUE(Settings[scenario], Settings[Cut], IF(ISFILTERED(Settings[Cut]),SELECTEDVALUE(Settings[Cut]),50), Settings[Minimum], IF(ISFILTERED(Settings[Minimum]),SELECTEDVALUE(Settings[Minimum]),10), Settings[Weak], IF(ISFILTERED(Settings[Weak]),SELECTEDVALUE(Settings[Weak]),20), Settings[Peers], IF(ISFILTERED(Settings[Peers]),SELECTEDVALUE(Settings[Peers]),3), Settings[Loyal], IF(ISFILTERED(Settings[Loyal]),SELECTEDVALUE(Settings[Loyal]),40))
+		formatString: #,0
+
+	measure 'Current rules' =
+			VAR n = [Scenario key] RETURN IF(ISBLANK(n),"Choose one value per control",LOOKUPVALUE(Settings[Cut],Settings[scenario],n) & "    /    " & LOOKUPVALUE(Settings[Minimum],Settings[scenario],n) & "    /    " & LOOKUPVALUE(Settings[Weak],Settings[scenario],n) & "    /    " & LOOKUPVALUE(Settings[Peers],Settings[scenario],n) & "    /    " & LOOKUPVALUE(Settings[Loyal],Settings[scenario],n))
+
+	measure 'Rule summary' =
+			IF(ISBLANK([Scenario key]),"Choose one value per control","Scenario " & [Scenario key] & "    •    " & IF([Scenario key]=122,"Default rules","Compared with default 122"))
+
+	measure 'Queue change' =
+			IF(NOT ISBLANK([Flagged SKUs]),[Flagged SKUs]-CALCULATE([Flagged SKUs],REMOVEFILTERS(Settings)))
+		formatString: +0;-0;0
+
+	measure 'Buyer change' =
+			IF(NOT ISBLANK([Unique exposed HH]),[Unique exposed HH]-CALCULATE([Unique exposed HH],REMOVEFILTERS(Settings)))
+		formatString: +0;-0;0
+
+	measure 'Exposure change' =
+			IF(NOT ISBLANK([Exposed receipts]),[Exposed receipts]-CALCULATE([Exposed receipts],REMOVEFILTERS(Settings)))
+		formatString: +"$"0.00;-"$"0.00;"$"0.00
+
+	measure 'KPI Changed' =
+			VAR amount = [Changed items]
+			RETURN IF(ISBLANK(amount),"—",IF(amount<0,"−","") & SWITCH(TRUE(),
+			ABS(amount)>=1000000,FORMAT(ABS(amount)/1000000,"0.00","en-US") & "M",
+			ABS(amount)>=10000,FORMAT(ABS(amount)/1000,"0.0","en-US") & "K",
+			FORMAT(ABS(amount),"#,##0","en-US")))
+
+	column 'scenario'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column 'Cut'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Cut
+
+	column 'Minimum'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Minimum
+
+	column 'Weak'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Weak
+
+	column 'Peers'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Peers
+
+	column 'Loyal'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Loyal
+
+	partition 'Settings' = m
+		mode: import
+		source =
+				let
+				    Csv = Csv.Document(File.Contents(DataRoot & "\Settings.csv"),[Delimiter=",",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Csv,[PromoteAllScalars=true]),
+				    Filled = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+				    Types = Table.TransformColumnTypes(Filled,{{"scenario", Int64.Type},{"Cut", Int64.Type},{"Minimum", Int64.Type},{"Weak", Int64.Type},{"Peers", Int64.Type},{"Loyal", Int64.Type}},"en-US")
+				in Types

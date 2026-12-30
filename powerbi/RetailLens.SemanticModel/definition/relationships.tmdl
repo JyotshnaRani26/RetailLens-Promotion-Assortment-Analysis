@@ -1,0 +1,27 @@
+relationship 293f8254-e7e8-5512-b6e6-b976327aea81
+	fromColumn: 'Flow'.'Category'
+	toColumn: 'Focus'.'Category'
+
+relationship f6bde0f6-f5a0-5a8b-a1af-f8a573631dea
+	fromColumn: 'Episodes'.'Category'
+	toColumn: 'Focus'.'Category'
+
+relationship 3c8584c9-c8bc-53f4-976f-8804ad5bf7a3
+	fromColumn: 'Mechanisms'.'Category'
+	toColumn: 'Focus'.'Category'
+
+relationship 15ed4bf1-53e2-58c6-86c1-24534a07ff44
+	fromColumn: 'Robustness'.'Category'
+	toColumn: 'Focus'.'Category'
+
+relationship 90eb6bca-23c4-5f18-8e85-10189fa790c5
+	fromColumn: 'Profile'.'Event'
+	toColumn: 'Episodes'.'Event'
+
+relationship c1da4d2d-fb45-55d6-9f53-30bb9c3cdc05
+	fromColumn: 'Products'.'Category'
+	toColumn: 'Focus'.'Category'
+
+relationship 8f000ec9-46c0-547e-ab9b-788f8604c6a4
+	fromColumn: 'Cases'.'SKU'
+	toColumn: 'Products'.'SKU'

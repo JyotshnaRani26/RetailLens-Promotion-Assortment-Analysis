@@ -1,0 +1,64 @@
+# Local source material and outputs
+/References/
+/data/
+/outputs/
+/exports/
+/private/
+*.csv
+*.tsv
+*.parquet
+*.xlsx
+*.zip
+*.gz
+*.7z
+*.dump
+*.backup
+*.log
+
+# Secrets and local settings
+.env*
+!.env.example
+*.pem
+*.key
+pgpass.conf
+.pgpass
+secrets.*
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.conda/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Power BI local artifacts
+.pbi/
+*.pbix
+*.pbit
+*.abf
+*.pbip.user
+# Private project configuration and local diagnostics
+*.local
+*.local.*
+*.pgpass
+*.sqlite*
+*.feather
+*.pkl
+*.joblib
+/raw/
+/interim/
+/processed/
+/config/local/
+**/profile.json
+**/manifest.local.json
+*.dpapi
+*.local.jsonl
+
+/tests/source_totals.json
+*.pbiviz
+*.pbids
+*.bak

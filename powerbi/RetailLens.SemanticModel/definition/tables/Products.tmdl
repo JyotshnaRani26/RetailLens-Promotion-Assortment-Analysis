@@ -1,0 +1,186 @@
+table 'Products'
+
+	measure 'SKU receipts' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[receipts]))
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'Households' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[buyers]))
+		formatString: #,0
+
+	measure 'Follow up' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[eligible_buyers]))
+		formatString: #,0
+
+	measure 'Penetration HH' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[penetration]))
+		formatString: 0.0%
+
+	measure 'Repeat 56d' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[repeat_rate]))
+		formatString: 0.0%
+
+	measure 'Share in category' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[share]))
+		formatString: 0.000%
+
+	measure 'Largest buyer' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[top_buyer_share]))
+		formatString: 0.0%
+
+	measure 'Switch HH' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[switchers]))
+		formatString: #,0
+
+	measure 'Weeks ago' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[weeks_since]))
+		formatString: #,0
+
+	measure 'Percentile' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[receipt_pct]))
+		formatString: 0.0%
+
+	measure 'Alternative' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[Peer]))
+
+	measure 'Size' =
+			IF(HASONEVALUE(Products[SKU]),SELECTEDVALUE(Products[Pack]))
+
+	measure 'Active SKUs' =
+			COUNTROWS(Products)
+		formatString: #,0
+
+	measure 'Pareto' =
+			IF(HASONEVALUE(Products[Category]),MAX(Products[cumulative]))
+		formatString: 0.0%
+
+	measure 'Change flag' =
+			VAR resultNow=[Recommendation] RETURN IF(NOT ISBLANK(resultNow),IF(resultNow=SELECTEDVALUE(Products[DefaultState]),0,1))
+		formatString: 0
+
+	measure 'Change label' =
+			IF([Change flag]=1,"Changed",IF(NOT ISBLANK([Change flag]),"Same"))
+
+	measure 'Niche guard' =
+			IF(HASONEVALUE(Products[SKU]) && [Rule]="LOYAL_REPEAT" && [Pareto]-[Share in category]>=0.8,"Loyal tail")
+
+	measure 'Core target' =
+			IF(NOT ISBLANK([Pareto]),0.8)
+		formatString: 0%
+
+	measure 'Point size' =
+			IF(NOT ISBLANK([Repeat 56d]),1)
+		formatString: 0
+
+	measure 'Decision color' =
+			SWITCH([Recommendation],"Protect","#54D6C7","Retain","#7B9CF5","Review","#E9B65D","Rationalisation candidate","#E57373","Insufficient evidence","#94A3B8")
+
+	measure 'Recent repeat' =
+			IF([Niche guard]="Loyal tail",1,0)
+		formatString: 0
+
+	measure 'Repeat note' =
+			IF(HASONEVALUE(Products[SKU]),[Rule] & "   •   " & FORMAT([Follow up],"#,##0","en-US") & " eligible buyers", "Choose a category rank")
+
+	measure 'Revenue rank USD' =
+			IF(NOT ISBLANK([SKU receipts]),FORMAT([SKU receipts],"$#,##0.00","en-US"))
+
+	column 'Category'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'SKU'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column 'Peer'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Peer
+
+	column 'DefaultState'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: DefaultState
+
+	column 'Pack'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Pack
+
+	column 'Rank'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Rank
+
+	column 'buyers'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: buyers
+
+	column 'eligible_buyers'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: eligible_buyers
+
+	column 'switchers'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: switchers
+
+	column 'observed_weeks'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: observed_weeks
+
+	column 'weeks_since'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: weeks_since
+
+	column 'receipts'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: receipts
+
+	column 'penetration'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: penetration
+
+	column 'share'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: share
+
+	column 'repeat_rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: repeat_rate
+
+	column 'cumulative'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: cumulative
+
+	column 'top_buyer_share'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: top_buyer_share
+
+	column 'receipt_pct'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: receipt_pct
+
+	partition 'Products' = m
+		mode: import
+		source =
+				let
+				    Csv = Csv.Document(File.Contents(DataRoot & "\Products.csv"),[Delimiter=",",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Csv,[PromoteAllScalars=true]),
+				    Filled = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+				    Types = Table.TransformColumnTypes(Filled,{{"Category", type text},{"SKU", type text},{"Peer", type text},{"DefaultState", type text},{"Pack", type text},{"Rank", Int64.Type},{"buyers", Int64.Type},{"eligible_buyers", Int64.Type},{"switchers", Int64.Type},{"observed_weeks", Int64.Type},{"weeks_since", Int64.Type},{"receipts", type number},{"penetration", type number},{"share", type number},{"repeat_rate", type number},{"cumulative", type number},{"top_buyer_share", type number},{"receipt_pct", type number}},"en-US")
+				in Types

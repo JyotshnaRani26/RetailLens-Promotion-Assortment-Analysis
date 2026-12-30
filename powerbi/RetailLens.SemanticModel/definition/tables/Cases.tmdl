@@ -1,0 +1,85 @@
+table 'Cases'
+
+	measure 'Flagged SKUs' =
+			VAR n = [Scenario key] RETURN IF(NOT ISBLANK(n),COALESCE(CALCULATE(COUNTROWS('Cases'),'Cases'[scenario]=n,KEEPFILTERS('Cases'[Result] IN {"Review","Rationalisation candidate"})),0))
+		formatString: #,0
+
+	measure 'Candidates' =
+			VAR n = [Scenario key] RETURN IF(NOT ISBLANK(n),COALESCE(CALCULATE(COUNTROWS('Cases'),'Cases'[scenario]=n,KEEPFILTERS('Cases'[Result]="Rationalisation candidate")),0))
+		formatString: #,0
+
+	measure 'Protected' =
+			VAR n = [Scenario key] RETURN IF(NOT ISBLANK(n),COALESCE(CALCULATE(COUNTROWS('Cases'),'Cases'[scenario]=n,KEEPFILTERS('Cases'[Result]="Protect")),0))
+		formatString: #,0
+
+	measure 'Kept' =
+			VAR n = [Scenario key] RETURN IF(NOT ISBLANK(n),COALESCE(CALCULATE(COUNTROWS('Cases'),'Cases'[scenario]=n,KEEPFILTERS('Cases'[Result]="Retain")),0))
+		formatString: #,0
+
+	measure 'Sparse SKUs' =
+			VAR n = [Scenario key] RETURN IF(NOT ISBLANK(n),COALESCE(CALCULATE(COUNTROWS('Cases'),'Cases'[scenario]=n,KEEPFILTERS('Cases'[Result]="Insufficient evidence")),0))
+		formatString: #,0
+
+	measure 'To review' =
+			VAR n = [Scenario key] RETURN IF(NOT ISBLANK(n),COALESCE(CALCULATE(COUNTROWS('Cases'),'Cases'[scenario]=n,KEEPFILTERS('Cases'[Result]="Review")),0))
+		formatString: #,0
+
+	measure 'Exposed receipts' =
+			VAR n = [Scenario key] RETURN CALCULATE(SUM('Cases'[exposure]),'Cases'[scenario]=n)
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'Recommendation' =
+			VAR n = [Scenario key] RETURN IF(HASONEVALUE(Products[SKU]),CALCULATE(SELECTEDVALUE('Cases'[Result]),'Cases'[scenario]=n))
+
+	measure 'Rule' =
+			VAR n = [Scenario key] RETURN IF(HASONEVALUE(Products[SKU]),CALCULATE(SELECTEDVALUE('Cases'[Reason]),'Cases'[scenario]=n))
+
+	measure 'Selected count' =
+			SWITCH(SELECTEDVALUE(Actions[State]),"Protect",[Protected],"Retain",[Kept],"Review",[To review],"Rationalisation candidate",[Candidates],"Insufficient evidence",[Sparse SKUs])
+		formatString: 0
+
+	measure 'Default count' =
+			CALCULATE([Selected count],REMOVEFILTERS(Settings))
+		formatString: 0
+
+	measure 'Changed items' =
+			VAR n=[Scenario key] RETURN IF(NOT ISBLANK(n),COALESCE(COUNTROWS(FILTER(CALCULATETABLE('Cases','Cases'[scenario]=n),'Cases'[Result]<>RELATED(Products[DefaultState]))),0))
+		formatString: 0
+
+	measure 'Change reason' =
+			SWITCH([Rule],"SPARSE","Limited history","LOYAL_REPEAT","High repeat","CORE_80","Core sales","STALE","No recent trips","CONCENTRATED","Buyer concentration","LOYAL_GROUP","Frequent buyers","ESTABLISHED","Established","MIXED","Mixed evidence","REPEAT_RISK","Repeat risk","SIZE_UNKNOWN","Unknown size","WEAK_ALTERNATIVE","Few switches","UNSTABLE_TAIL","Prior screen failed","LOW_REACH_SWITCHING","Low reach, switches",[Rule])
+
+	column 'SKU'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column 'Result'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Result
+
+	column 'Reason'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Reason
+
+	column 'scenario'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column 'exposure'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: exposure
+
+	partition 'Cases' = m
+		mode: import
+		source =
+				let
+				    Csv = Csv.Document(File.Contents(DataRoot & "\Cases.csv"),[Delimiter=",",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Csv,[PromoteAllScalars=true]),
+				    Filled = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+				    Types = Table.TransformColumnTypes(Filled,{{"SKU", type text},{"Result", type text},{"Reason", type text},{"scenario", Int64.Type},{"exposure", type number}},"en-US")
+				in Types

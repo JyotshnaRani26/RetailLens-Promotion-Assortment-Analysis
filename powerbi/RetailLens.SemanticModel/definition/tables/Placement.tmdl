@@ -1,0 +1,10 @@
+table 'Placement'
+
+	column 'Coverage'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Coverage
+
+	partition 'Placement' = m
+		mode: import
+		source = #table(type table [Coverage=text], {{"With placement"},{"No recorded placement"}})

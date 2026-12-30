@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "lens1",
+    "lens2",
+    "lens3",
+    "lens4",
+    "lens5",
+    "hover"
+  ],
+  "activePageName": "lens1"
+}

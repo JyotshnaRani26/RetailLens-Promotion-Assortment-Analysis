@@ -1,0 +1,10 @@
+table 'Actions'
+
+	column 'State'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: State
+
+	partition 'Actions' = m
+		mode: import
+		source = #table(type table [State=text], {{"Protect"},{"Retain"},{"Review"},{"Rationalisation candidate"},{"Insufficient evidence"}})

@@ -1,0 +1,30 @@
+table 'Profile'
+
+	measure 'Offset receipts' =
+			SUM(Profile[observed])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	column 'Event'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Event
+
+	column 'Offset'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Offset
+
+	column 'observed'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: observed
+
+	partition 'Profile' = m
+		mode: import
+		source =
+				let
+				    Csv = Csv.Document(File.Contents(DataRoot & "\Profile.csv"),[Delimiter=",",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Csv,[PromoteAllScalars=true]),
+				    Filled = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+				    Types = Table.TransformColumnTypes(Filled,{{"Event", Int64.Type},{"Offset", Int64.Type},{"observed", type number}},"en-US")
+				in Types

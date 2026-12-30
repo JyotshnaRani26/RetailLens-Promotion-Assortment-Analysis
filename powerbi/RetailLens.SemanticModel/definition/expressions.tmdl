@@ -1,0 +1,2 @@
+expression DataRoot = "SET_LOCAL_FOLDER" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	kind: m

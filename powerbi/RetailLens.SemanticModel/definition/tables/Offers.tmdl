@@ -1,0 +1,177 @@
+table 'Offers'
+
+	measure 'Eligible HH' =
+			IF(HASONEVALUE(Offers[Campaign]),SELECTEDVALUE(Offers[eligible]))
+		formatString: #,0
+
+	measure 'Controls' =
+			IF(HASONEVALUE(Offers[Campaign]),SELECTEDVALUE(Offers[available_controls]))
+		formatString: #,0
+
+	measure 'Pairs matched' =
+			IF(HASONEVALUE(Offers[Campaign]),SELECTEDVALUE(Offers[pairs]))
+		formatString: #,0
+
+	measure 'Retained' =
+			IF(HASONEVALUE(Offers[Campaign]),SELECTEDVALUE(Offers[retention]))
+		formatString: 0.0%
+
+	measure 'Max SMD' =
+			IF(HASONEVALUE(Offers[Campaign]),SELECTEDVALUE(Offers[max_after]))
+		formatString: 0.000
+
+	measure 'Weekly gap' =
+			IF(HASONEVALUE(Offers[Campaign]),SELECTEDVALUE(Offers[diagnostic_gap]))
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'CI low' =
+			IF(HASONEVALUE(Offers[Campaign]),SELECTEDVALUE(Offers[diagnostic_low]))
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'CI high' =
+			IF(HASONEVALUE(Offers[Campaign]),SELECTEDVALUE(Offers[diagnostic_high]))
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+
+	measure 'Days seen' =
+			IF(HASONEVALUE(Offers[Campaign]),SELECTEDVALUE(Offers[observed_days]))
+		formatString: #,0
+
+	measure 'Run days' =
+			IF(HASONEVALUE(Offers[Campaign]),SELECTEDVALUE(Offers[duration]))
+		formatString: #,0
+
+	measure 'Assignments' =
+			SUM(Offers[recipients])
+		formatString: #,0
+
+	measure 'Redeemed pairs' =
+			SUM(Offers[redeeming])
+		formatString: #,0
+
+	measure 'Coupon uses' =
+			SUM(Offers[redemptions])
+		formatString: #,0
+
+	measure 'Overlaps' =
+			SUM(Offers[overlap])
+		formatString: #,0
+
+	measure 'Participation' =
+			DIVIDE([Redeemed pairs],[Assignments])
+		formatString: 0.0%
+
+	measure 'Pair plot' =
+			VAR midPt = [Weekly gap]
+			VAR lowerPt = [CI low]
+			VAR upperPt = [CI high]
+			VAR axisMax = 20
+			VAR leftX = 110 + ROUND(100*DIVIDE(lowerPt,axisMax),0)
+			VAR rightX = 110 + ROUND(100*DIVIDE(upperPt,axisMax),0)
+			VAR dotX = 110 + ROUND(100*DIVIDE(midPt,axisMax),0)
+			RETURN IF(NOT ISBLANK(midPt) && ABS(midPt)<=axisMax && (ISBLANK(lowerPt) || MAX(ABS(lowerPt),ABS(upperPt))<=axisMax),
+			"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='24' viewBox='0 0 220 24'><path d='M10 12 H210' stroke='%23233955'/><path d='M110 0 V24' stroke='%2394A3B8'/>" &
+			IF(NOT ISBLANK(lowerPt) && NOT ISBLANK(upperPt),"<path d='M" & leftX & " 12 H" & rightX & "' stroke='%237B9CF5' stroke-width='4'/>","") &
+			"<circle cx='" & dotX & "' cy='12' r='5' fill='%2354D6C7'/></svg>")
+		dataCategory: ImageUrl
+
+	measure 'Spotlight' =
+			IF(HASONEVALUE(Offers[Campaign]),"Campaign " & SELECTEDVALUE(Offers[Campaign]) & "    /    " & FORMAT([Pairs matched],"#,##0","en-US") & " pairs    /    " & IF(ISBLANK([Weekly gap]),"Gap unavailable",FORMAT([Weekly gap],"$0.00","en-US") & " per week"),"Select campaign 18 to inspect matching")
+
+	measure 'Match check' =
+			IF(HASONEVALUE(Offers[Campaign]),SWITCH(TRUE(),[Pairs matched]<30,"Few pairs",[Max SMD]>0.10,"Imbalance",[Retained]<0.5,"Low retention","Review trends"))
+
+	measure 'Support detail' =
+			IF(HASONEVALUE(Offers[Campaign]),"Eligible   " & FORMAT([Eligible HH],"0","en-US") & "    /    Pool   " & FORMAT([Controls],"0","en-US"),"Same-store controls only")
+
+	measure 'Match summary' =
+			IF(HASONEVALUE(Offers[Campaign]),[Match check],"No approved effects")
+
+	column 'Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Type
+
+	column 'Campaign'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Campaign
+
+	column 'recipients'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: recipients
+
+	column 'redeeming'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: redeeming
+
+	column 'redemptions'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: redemptions
+
+	column 'overlap'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: overlap
+
+	column 'eligible'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: eligible
+
+	column 'available_controls'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: available_controls
+
+	column 'pairs'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: pairs
+
+	column 'observed_days'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: observed_days
+
+	column 'duration'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: duration
+
+	column 'diagnostic_gap'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: diagnostic_gap
+
+	column 'diagnostic_low'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: diagnostic_low
+
+	column 'diagnostic_high'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: diagnostic_high
+
+	column 'max_after'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: max_after
+
+	column 'retention'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: retention
+
+	partition 'Offers' = m
+		mode: import
+		source =
+				let
+				    Csv = Csv.Document(File.Contents(DataRoot & "\Offers.csv"),[Delimiter=",",Encoding=65001,QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Csv,[PromoteAllScalars=true]),
+				    Filled = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+				    Types = Table.TransformColumnTypes(Filled,{{"Type", type text},{"Campaign", Int64.Type},{"recipients", Int64.Type},{"redeeming", Int64.Type},{"redemptions", Int64.Type},{"overlap", Int64.Type},{"eligible", Int64.Type},{"available_controls", Int64.Type},{"pairs", Int64.Type},{"observed_days", Int64.Type},{"duration", Int64.Type},{"diagnostic_gap", type number},{"diagnostic_low", type number},{"diagnostic_high", type number},{"max_after", type number},{"retention", type number}},"en-US")
+				in Types

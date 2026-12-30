@@ -1,0 +1,10 @@
+table 'Qualification'
+
+	column 'Stage'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Stage
+
+	partition 'Qualification' = m
+		mode: import
+		source = #table(type table [Stage=text], {{"1   Support runs"},{"2   Purchased"},{"3   Partial or better"},{"4   Complete"}})
