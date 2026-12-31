@@ -1,0 +1,15 @@
+/node_modules/
+/dist/
+/artifacts/
+/public/
+/data/
+*.local
+*.local.json
+.env*
+*.log
+*.png
+*.csv
+*.zip
+*.pbix
+*.abf
+*.tsbuildinfo

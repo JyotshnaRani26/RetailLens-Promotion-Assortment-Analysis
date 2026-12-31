@@ -1,0 +1,26 @@
+{
+  "name": "retaillens-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build && node scripts/audit.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node scripts/test.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "echarts": "^6.0.0",
+    "lucide-react": "^0.562.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/node": "^22.19.0",
+    "vite": "^7.3.0",
+    "typescript": "~5.9.3",
+    "playwright-core": "^1.57.0",
+    "prettier": "^3.7.4"
+  }
+}
