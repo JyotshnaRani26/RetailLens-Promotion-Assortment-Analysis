@@ -160,6 +160,14 @@ try {
     await button("Reset");
     await page.getByRole("searchbox", { name: "Search rank bands" }).fill(cat);
     assert((await scanner.locator("tbody tr").count()) > 0);
+    // Switching to one recommendation removes the previous sort column.
+    const decisions = role("region", "category decisions");
+    await click(decisions.getByRole("button", { name: "Products", exact: true }));
+    const decision = page.locator(".distribution:visible button").first();
+    await click(decision);
+    assert.equal(await decisions.locator("th").count(), 3);
+    await click(decision);
+    assert.equal(await decisions.locator("th").count(), 7);
     await visit("Simulator");
     const threshold = async (name, value) =>
       click(
@@ -201,6 +209,15 @@ try {
         .filter({ has: page.locator("h1") });
       await view.locator("h1").waitFor({ timeout: 8000 });
       await page.waitForTimeout(450);
+      if (!mobile && ["Assortment", "Simulator"].includes(name)) {
+        for (const w of [1024, 1280, width]) {
+          await page.setViewportSize({ width: w, height: 960 });
+          assert(
+            await decisions.evaluate((el) => el.scrollWidth <= el.clientWidth),
+            name + " category table overflow at " + w,
+          );
+        }
+      }
       const flaws = await page.evaluate(() => [
         document.documentElement.scrollWidth,
         window.innerWidth,

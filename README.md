@@ -1,56 +1,69 @@
-# RetailLens | Promotion and assortment intelligence
+# RetailLens | Retail promotions and product assortment
 
-**[Open the live dashboard](https://jyotshnarani26.github.io/RetailLens-Promotion-Assortment-Analysis/)** · No sign-in required
+**[Open the live dashboard →](https://jyotshnarani26.github.io/RetailLens-Promotion-Assortment-Analysis/)** · No sign-in required
 
-Which promotions deserve a controlled test? Which low-selling products deserve a closer look before a range change? RetailLens uses observed shopping histories to answer both questions while keeping placement, redemption and spending separate.
+A grocery category manager has two decisions to make. Did an offer generate extra demand or bring purchases forward? Which slow-selling products still matter to regular buyers?
 
-## Data and scope
+[![RetailLens Commercial Overview showing weekly receipts, household participation and category contribution](docs/dashboard.png)](https://jyotshnarani26.github.io/RetailLens-Promotion-Assortment-Analysis/)
 
-[dunnhumby’s The Complete Journey](https://www.dunnhumby.com/source-files/) represents two years of purchases by 2,500 frequent-shopping households at one retailer. The study covers soft drinks, fluid milk, eggs and tropical fruit for promotion and assortment decisions. Commercial totals retain the full panel. Household attributes are incomplete. The panel cannot describe all shoppers, competing retailers or stock availability.
+## Scale and scope
+
+- Loaded **39,609,514 records** from eight source tables into PostgreSQL. Verified that joining merchandising data preserved **2,595,732 transaction lines** and **$8,057,463.08 in retailer receipts**.
+- Tracked **276,484 baskets** from **2,500 households** over **102 retail weeks**. The commercial view covers the full panel. Promotion and assortment analysis focuses on soft drinks, fluid milk, eggs and tropical fruit.
+
+## What the analysis suggests
+
+| Business question | Evidence | Recommended action |
+|---|---|---|
+| Is spending growing? | Active households rose from 88 in the short opening week to 1,319 in week 20. | Compare receipts per active household across full weeks before calling a sales increase sustained growth. |
+| Which promotions held up? | In **14 of 142** qualifying events, receipts beat the baseline during the promotion but the cumulative gap fell to zero or below over the event and following four weeks. | Flag possible purchase timing shifts. Test repeat promotions with a comparison group and track the weeks after the offer. |
+| Should Campaign 18 be expanded? | The matched difference in weekly receipt changes was **+$10.49** per household. Only 58 of 421 eligible recipients were matched, and the groups still differed before the campaign. | Run a randomized holdout before expanding the offer. |
+| Which products need review? | The default screen flagged **277 of 2,359 products**. Those products accounted for $28,101.30 in historical receipts across 1,794 distinct households. | Check availability, repeat buying and alternatives before removing products. Historical exposure cannot predict lost sales. |
+
+**Try the [Decision Simulator](https://jyotshnarani26.github.io/RetailLens-Promotion-Assortment-Analysis/#simulator).** From the defaults, lower **Switchers** from 3 to 2. Two products move from Review to Candidate. The flagged total stays at 277 because it includes both groups.
 
 ## How the analysis works
 
-| Layer | Responsibility |
+```text
+Private source files → PostgreSQL → Python analysis
+                                      ├─ Power BI and DAX · private imports
+                                      └─ Reviewed summaries → GitHub Pages
+```
+
+**Join and calendar checks.** Repeated coupon mappings could inflate eligibility counts. Multiple display and mailer records could duplicate sales. The [SQL model](sql/model.sql) groups eligibility by campaign, coupon and product, then combines placements at product–store–week level before joining purchases. The first retail week lasts five days. The model uses recorded weeks so purchases stay aligned with promotions.
+
+| Dashboard page | Method and interaction |
 |---|---|
-| [PostgreSQL](sql/model.sql) | Load eight tables, preserve source rows, validate join cardinality and reconcile receipts before and after adding placement flags. |
-| [Python](src) | Compare historical baselines, match campaign cohorts, quantify uncertainty and screen products for repeat demand and switching evidence. |
-| [Power BI](powerbi) | Use a private import of approved columns and scoped DAX measures to explore category and rule choices. |
-| [Tests](tests) | Exercise synthetic boundary cases, replay the database load and validate generated definitions. |
+| [Commercial Overview](https://jyotshnarani26.github.io/RetailLens-Promotion-Assortment-Analysis/#overview) | Switch between receipts, baskets and active households. Inspect a week to see coverage and exact distinct counts. |
+| [Promotion Intelligence](https://jyotshnarani26.github.io/RetailLens-Promotion-Assortment-Analysis/#promotions) | Compare category or placement groups against historical baselines selected by mean absolute error. Inspect event-week and subsequent gaps separately. |
+| [Campaign Intelligence](https://jyotshnarani26.github.io/RetailLens-Promotion-Assortment-Analysis/#campaigns) | Compare changes for recipients and similar shoppers matched within stores. Inspect group balance and bootstrap intervals from resampled pairs. |
+| [Assortment Intelligence](https://jyotshnarani26.github.io/RetailLens-Promotion-Assortment-Analysis/#assortment) | Sort product rank bands by receipts or repeat buying within a 56-day follow-up window. |
+| [Decision Simulator](https://jyotshnarani26.github.io/RetailLens-Promotion-Assortment-Analysis/#simulator) | Vary five thresholds across **243 combinations** and compare decisions with the default screen. |
 
-## Findings and decisions
+[Analytical methods](docs/METHODS.md) · [Source checks](src/pipeline.py) · [Web dashboard guide](web/README.md)
 
-- Participation changed substantially over time. Compare receipts per active household-week alongside totals before claiming growth.
-- A positive promotion gap can disappear in later weeks or change sign with the baseline. Prioritize controlled tests over a ranking by apparent uplift.
-- Campaign 18 warrants a holdout test. Limited matching coverage and residual imbalance make its positive contrast inconclusive.
-- Some low-receipt products have repeat buyers. Check availability and alternatives before changing the range. Historical receipts describe past exposure and cannot predict lost sales.
+## Repository and reproduction
 
-## Explore the dashboard
-
-| Page | What to try |
+| Location | Contents |
 |---|---|
-| Commercial Overview | Choose a week and category, then switch between receipts, baskets and active households. Hover over a point or use the arrow keys to inspect the trend. Missing placement coverage is marked unavailable. |
-| Promotion Intelligence | Compare the event week with the following four weeks. Group promotions by category or placement. Both views cover the same events. |
-| Campaign Intelligence | Filter by campaign type and inspect a matched comparison. Check the uncertainty and group balance before interpreting the spending gap. |
-| Assortment Intelligence | Sort product rank bands within a category and compare repeat buying across bands. |
-| Decision Simulator | Change the five thresholds to compare review counts across 243 settings. Reset to return to the default screen. |
+| [sql/](sql) · [src/](src) | PostgreSQL model, Python ingestion and analysis with pandas, NumPy and SciPy |
+| [powerbi/](powerbi) | Data-free report and semantic model definitions with DAX measures |
+| [web/](web) | React, TypeScript, ECharts and Vite application with reviewed aggregate findings |
+| [tests/](tests) · [docs/](docs) | Validation tests, methods and setup instructions |
 
-The [web edition](web/README.md) shows grouped findings. Some settings omit historical exposure and distinct household reach to limit what can be inferred by comparing similar groups. The original [Power BI project](powerbi) supports more detailed inspection with a private local import.
+To run the dashboard locally with Node.js 22.12 or later in the 22 series, start at the repository root.
 
-## Reproduce the analysis
+```sh
+cd web
+npm ci --ignore-scripts
+npm run build
+npm run preview
+```
 
-Use the [Windows setup and reproduction guide](docs/REPRODUCE.md) and [methods](docs/METHODS.md). The source report uses a placeholder for its data path. Obtain the matching archive directly from the publisher and build a separate private project before refreshing.
+For the full analysis, follow the [Windows reproduction guide](docs/REPRODUCE.md) with a separately obtained copy of the dataset.
 
-## Repository
+## Data and limitations
 
-- `sql/` contains role setup, ingestion checks, the relational model and reporting queries.
-- `src/` contains qualification, analytical workflows, verification scripts and report generation.
-- `powerbi/` contains data-free report and semantic model definitions.
-- `tests/` contains unit and integration tests. Private validation requires the approved local source.
-- `web/` contains the dashboard source, four reviewed summary files and build checks.
-- `docs/` contains setup, methods and the [original source publication review](docs/SHARING.md).
+This non-commercial academic case study uses [dunnhumby’s The Complete Journey](https://www.dunnhumby.com/source-files/). The panel covers frequent shoppers at one retailer. Receipts can differ from shopper payments. Observed comparisons cannot establish causal lift, substitution or profit impact.
 
-## Use and limitations
-
-This non-commercial academic portfolio presents observational comparisons. They do not establish causal lift, substitution or profit impact. Historical exposure cannot predict lost sales.
-
-The four summary files used by the public site are downloadable. Original data, household identifiers, transaction records, individual product records, detailed extracts and loaded reports remain private. Explicit written permission to redistribute derived findings has not been independently established. This repository grants no rights to the source dataset or other third-party material. See [dunnhumby’s terms](https://www.dunnhumby.com/terms-and-conditions/).
+The public summaries are downloadable. Some scenario totals are withheld to limit disclosure. Source data, household identifiers, transaction and individual product records, and loaded reports remain private. Explicit written permission for public redistribution of derived findings has not been independently established. See [publication boundaries](docs/SHARING.md).

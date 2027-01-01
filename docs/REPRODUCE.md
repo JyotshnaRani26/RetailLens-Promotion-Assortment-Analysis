@@ -22,7 +22,7 @@ python src/profile_raw.py --profile
 python src/coverage_scan.py
 ```
 
-These write private results under `data\interim`. Check the local inventory and guide before profiling. The local research checkout includes an independent control fixture. In the source-only checkout, create that fixture from the pinned ZIP on your private machine. This command runs the high-precision CSV calculation independently of SQL. The fixture is ignored by Git.
+These write private results under `data\interim`. Check the local inventory and guide before profiling. Create the independent control fixture from the pinned ZIP on your private machine. This command runs the high-precision CSV calculation independently of SQL. The fixture is ignored by Git.
 
 ```powershell
 if (!(Test-Path -LiteralPath tests/source_totals.json)) {
@@ -77,4 +77,4 @@ python -m pip install jsonschema referencing requests
 python src/validate_pbir.py
 ```
 
-The private research checkout also has edition-specific checks. When present, run `python tests/verify_private.py`, `python tests/verify_batch.py` and `python tests/verify_quality.py`. For live DAX checks, identify the intended process with `Get-Process PBIDesktop | Select-Object Id,MainWindowTitle,StartTime` and pass its numeric ID to `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\src\test_desktop.ps1 -DesktopId <id>`. Keep captured evidence private. The source-only copy omits these result-bearing checks and the financial fixture. See [sharing boundaries](SHARING.md).
+The public tests use synthetic fixtures and data-free definitions. Keep edition-specific financial checks and live Desktop evidence in a private environment. See [sharing boundaries](SHARING.md).

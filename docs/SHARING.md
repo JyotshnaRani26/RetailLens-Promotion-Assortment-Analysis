@@ -1,7 +1,13 @@
 # Publication boundaries
 
-The publisher describes [The Complete Journey](https://www.dunnhumby.com/source-files/) as an educational and academic research resource. Its [website terms](https://www.dunnhumby.com/terms-and-conditions/) restrict copying and reuse of covered material and reserve rights beyond the stated permissions. The bundled 2023 guide reserves rights. The download correspondence did not establish a right to redistribute the dataset or publish derived exhibits. Explicit publication permission for screenshots and aggregate numerical findings has not been established.
+The project uses [dunnhumby’s The Complete Journey](https://www.dunnhumby.com/source-files/) for a non-commercial academic case study. The [website terms](https://www.dunnhumby.com/terms-and-conditions/) and the bundled user guide reserve rights to third-party material. Explicit written permission for public redistribution of derived findings or dashboard images has not been independently established. This repository grants no rights to the dataset or other third-party content.
 
-This source review covers independently written code, data-free model definitions, schema mappings, synthetic tests, edition fingerprints and original methodological notes. Source file row counts and field names identify the expected input edition. Use the private source totals, coverage scan and upstream reconciliations to check analytical results. A single fingerprint checks the complete set of database diagnostics. No rights to third-party content are offered. Use the publisher’s name to identify the source. Do not reuse logos or suggest endorsement.
+## Public scope
 
-Keep ZIPs, CSVs, the publisher PDF, correspondence and download links, local manifests, transaction records, analytical extracts, loaded models, screenshots, dashboard exports, reference artwork, credentials and local profiles private. Hold numerical result tables and portfolio exhibits for written clearance. Do not use the full working directory as a publication source. Check applicable download terms again and obtain approval for the exact inventory before any external release.
+- Source code, methods, synthetic tests, edition fingerprints, schema mappings and data-free Power BI definitions.
+- Four downloadable [aggregate summaries](../web/findings) with the scope and suppression rules described in the [web guide](../web/README.md). The [build audit](../web/scripts/audit.mjs) checks their fingerprints, group sizes and the deployment inventory.
+- One [preview](dashboard.png) of the public Commercial Overview. It shows the same aggregate values available on the live site.
+
+## Keep private
+
+Keep the source archive, publisher documents and correspondence, raw tables, household and transaction records, individual product and event outputs, detailed extracts, local diagnostics, loaded reports and credentials outside version control. Exclude private screenshots, reference artwork and report exports. Review publisher terms and the exact inventory before sharing any additional material.

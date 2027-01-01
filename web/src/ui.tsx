@@ -17,15 +17,12 @@ import {
   CustomChart,
   LineChart,
   ScatterChart,
-  BarChart,
   PieChart,
 } from "echarts/charts";
 import {
   GridComponent,
   TooltipComponent,
-  LegendComponent,
   MarkLineComponent,
-  MarkAreaComponent,
 } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 ec.use([
@@ -33,13 +30,10 @@ ec.use([
   CustomChart,
   LineChart,
   ScatterChart,
-  BarChart,
   PieChart,
   GridComponent,
   TooltipComponent,
-  LegendComponent,
   MarkLineComponent,
-  MarkAreaComponent,
 ]);
 export const colors = ["#54D6C7", "#7B9CF5", "#E9B65D", "#E57373", "#94A3B8"],
   [teal, blue, amber, red, grey] = colors;

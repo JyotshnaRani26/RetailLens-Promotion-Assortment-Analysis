@@ -3,7 +3,6 @@ import {
   Layers,
   CalendarDays,
   Ticket,
-  Activity,
   TrendingUp,
   Clock,
   Users,
@@ -279,7 +278,7 @@ export function Promotions({ data }: { data: Promo }) {
                     type: "custom",
                     data: bridge.map(([a, b], i) => [i, a, b]),
                     encode: { x: 0, y: [1, 2] },
-                    renderItem: (p: any, api: any) => {
+                    renderItem: (_params: unknown, api: any) => {
                       const i = api.value(0),
                         [x, y] = api.coord([i, api.value(1)]),
                         end = api.coord([i, api.value(2)])[1],

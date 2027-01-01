@@ -24,8 +24,6 @@ import {
   blue,
   teal,
   amber,
-  red,
-  grey,
   num,
   money,
   pct,
@@ -33,7 +31,6 @@ import {
   nice,
   rate,
   tip,
-  sum,
   plot,
   line,
 } from "./ui";

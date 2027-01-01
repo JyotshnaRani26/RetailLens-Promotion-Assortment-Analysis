@@ -35,7 +35,6 @@ import {
   nice,
   tip,
   sum,
-  plot,
   line,
   axis,
 } from "./ui";
@@ -153,6 +152,7 @@ export function Portfolio({
     ]);
   const table = (
     <Table
+      key={simulator ? "simulator" : state}
       label="category decisions"
       rows={selected}
       highlight={(r) => !!r.n[5]}
@@ -241,7 +241,7 @@ export function Portfolio({
             ],
           ]}
         />
-        <div className="grid">
+        <div className="grid decisions">
           <Card
             title="Selected vs default"
             sub="Colored bars show the selection. Gray bars show the default."
@@ -438,7 +438,7 @@ export function Portfolio({
           ]}
         />
       </Card>
-      <div className="grid">
+      <div className="grid decisions">
         <Card
           title="Recommendation distribution"
           sub="Select a decision to focus the category table."

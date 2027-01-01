@@ -8,7 +8,6 @@ import {
   SlidersHorizontal,
   ChartNoAxesCombined,
   Database,
-  FlaskConical,
   BookOpen,
 } from "lucide-react";
 import { Modal } from "./ui";
